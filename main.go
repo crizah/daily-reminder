@@ -22,8 +22,8 @@ const (
 )
 
 var endpoints = [SIZE]string{"cat", "cat/says/haiiii?fontSize=50&fontColor=red",
-	"cat/says/dont%20kys%20haha%20ur%20so%20hot%20haha?fontSize=50&fontColor=pink",
-	"cat/says/red?fontSize=50&fontColor=green", "cat/gif"}
+	"cat/says/dont%20kys%20haha%20ur%20so%20hot?fontSize=50&fontColor=pink",
+	"cat/says/red?fontSize=50&fontColor=green", "cat/says/KITTY?fontSize=50&fontColor=green"}
 
 func main() {
 	// make the api call to get the cat image first
@@ -39,7 +39,7 @@ func main() {
 	emails := strings.Split(e, ",")
 	f := os.Getenv("FROM")
 	p := os.Getenv("PASS")
-	u := os.Getenv("USER")
+	u := os.Getenv("SMTP_USER")
 
 	m := mail.NewMsg()
 	if err := m.From(f); err != nil {
@@ -55,6 +55,7 @@ func main() {
 		mail.WithSMTPAuth(mail.SMTPAuthPlain),
 		mail.WithUsername(u),
 		mail.WithPassword(p),
+		mail.WithTLSPortPolicy(mail.TLSMandatory),
 	)
 	m.Subject("Hai, its me again")
 	wg.Wait()
@@ -76,7 +77,6 @@ func main() {
 
 func makeCall(idx int, wg *sync.WaitGroup) {
 	defer wg.Done()
-	// hassan.mariyamoct@gmail.com,
 	ep := BASE + endpoints[idx]
 	resp, err := http.Get(ep)
 	if err != nil {
